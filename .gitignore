@@ -10,6 +10,10 @@ __pycache__/
 build/
 dist/
 dist_release*/
+build_release*/
+build_preview/
+dist_preview/
+HOS_HARVEST_PREVIEW.spec
 HOS_HARVEST_v*.zip
 *.spec
 

@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 from threading import Event
 
+from . import __version__
 from .models import HarvestConfig
 from .pipeline import harvest_folder, harvest_video
 
@@ -83,6 +84,9 @@ def run() -> int:
             self.footer.setOpenExternalLinks(True)
             self.footer.setAlignment(Qt.AlignmentFlag.AlignCenter)
             self.footer.setStyleSheet("QLabel{color:#8f8f8f;padding:4px 0;} QLabel a{color:#ffffff;text-decoration:none;} QLabel a:hover{text-decoration:underline;}")
+            self.version_label = QLabel(f"v{__version__}")
+            self.version_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+            self.version_label.setStyleSheet("QLabel{color:#6f6f6f;font-size:8px;padding:0 2px 2px 0;}")
             self.start_button = QPushButton("START HARVEST")
             self.cancel_button = QPushButton("CANCEL")
             self.cancel_button.setEnabled(False)
@@ -96,7 +100,7 @@ def run() -> int:
             logo_path = logo_root / "assets" / "logo_linkedin.png"
             logo = QPixmap(str(logo_path))
             self.logo.setPixmap(logo.scaled(560, 250, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
-            self.title_label = QLabel("TOP HARVEST STANDALONE — MOVIE REFERENCE TOOL")
+            self.title_label = QLabel("HOS HARVEST STANDALONE — MOVIE REFERENCE TOOL")
             self.title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
             self.title_label.setStyleSheet("QLabel{color:#ffffff;font-weight:600;letter-spacing:1px;}")
             header_layout.addWidget(self.logo, 1)
@@ -124,7 +128,8 @@ def run() -> int:
             form.addRow("Batch processing", self.skip_completed)
 
             buttons = QHBoxLayout(); buttons.setContentsMargins(0, 0, 0, 0); buttons.setSpacing(6); buttons.addWidget(self.start_button); buttons.addWidget(self.cancel_button)
-            layout = QVBoxLayout(); layout.setContentsMargins(10, 10, 10, 10); layout.setSpacing(8); layout.addWidget(self.header); layout.addLayout(form); layout.addLayout(buttons); layout.addWidget(self.status); layout.addWidget(self.progress_bar); layout.addWidget(self.log); layout.addWidget(self.footer)
+            footer_layout = QHBoxLayout(); footer_layout.setContentsMargins(0, 0, 0, 0); footer_layout.addWidget(self.footer, 1); footer_layout.addWidget(self.version_label)
+            layout = QVBoxLayout(); layout.setContentsMargins(10, 10, 10, 10); layout.setSpacing(8); layout.addWidget(self.header); layout.addLayout(form); layout.addLayout(buttons); layout.addWidget(self.status); layout.addWidget(self.progress_bar); layout.addWidget(self.log); layout.addLayout(footer_layout)
             root = QWidget(); root.setLayout(layout); self.setCentralWidget(root)
             self.setStyleSheet("QMainWindow,QWidget{background:#000000;color:#f2f2f2} QLabel{color:#e6e6e6} QLineEdit,QTextEdit,QPlainTextEdit,QDoubleSpinBox,QSpinBox{background:#0b0b0b;border:1px solid #3a3a3a;padding:4px;color:#ffffff;min-height:24px} QLineEdit:focus,QTextEdit:focus,QDoubleSpinBox:focus,QSpinBox:focus{border:1px solid #ffffff} QPushButton{background:#f0f0f0;border:1px solid #ffffff;color:#000000;padding:6px 10px;min-height:28px} QPushButton:hover{background:#ffffff} QPushButton:pressed{background:#bdbdbd} QPushButton:disabled{background:#242424;color:#888888;border:1px solid #444444} QProgressBar{background:#0b0b0b;border:1px solid #3a3a3a;text-align:center;color:#ffffff;min-height:22px} QProgressBar::chunk{background:#ffffff} QScrollBar:vertical,QScrollBar:horizontal{background:#080808} QScrollBar::handle{background:#5a5a5a}")
             self.start_button.clicked.connect(self.start)

@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.3] — Interface label update
+### Changed
+- Corrected the visible tool title to `HOS HARVEST STANDALONE`.
+- Added a small version label in the lower-right corner of the interface.
+
 ## [1.0.2] — Improved batch processing
 
 ### Added

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hos-harvest"
-version = "1.0.2"
+version = "1.0.3"
 description = "Portable Windows tool for turning movie footage into organized visual reference"
 requires-python = ">=3.10"
 dependencies = [

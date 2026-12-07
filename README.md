@@ -16,9 +16,6 @@ administrator privileges, or internet connection.
 2. Extract the ZIP to any folder.
 3. Double-click `HOS_HARVEST.exe`.
 
-No Python, Houdini, administrator privileges, or dependency installation is
-required. The application works offline.
-
 Keep `HOS_HARVEST.exe` beside the `_internal` folder after extracting the ZIP.
 
 ## Interface

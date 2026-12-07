@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "hos-harvest"
 version = "0.1.0"
 description = "HOS HARVEST standalone video frame harvesting engine"
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 dependencies = [
     "opencv-python>=4.8",
     "Pillow>=10.0",

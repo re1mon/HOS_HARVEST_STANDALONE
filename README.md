@@ -50,7 +50,7 @@ the repository public.
 
 ## Development setup
 
-Use Python 3.11+ on Windows. The application is designed to run offline after
+Use Python 3.10+ on Windows. The application is designed to run offline after
 dependencies are installed or bundled:
 
 ```text

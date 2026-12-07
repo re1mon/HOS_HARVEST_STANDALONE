@@ -12,12 +12,14 @@ $Build = Join-Path $Root "build"
 $Name = "HOS_HARVEST"
 
 if (-not (Get-Command py -ErrorAction SilentlyContinue)) { throw "Python launcher 'py' was not found. Install Python 3.11+ first." }
-if (-not (Test-Path $Venv)) { py -3.11 -m venv $Venv }
+if (-not (Test-Path $Venv)) { py -3.10 -m venv $Venv }
 $Python = Join-Path $Venv "Scripts\python.exe"
 
 & $Python -m pip install --upgrade pip
 & $Python -m pip install ".[ui,build]"
-& $Python -m PyInstaller --noconfirm --clean --onedir --windowed --name $Name --paths (Join-Path $Root "src") (Join-Path $Root "src\hos_harvest\__main__.py")
+& $Python -m PyInstaller --noconfirm --clean --onedir --windowed --name $Name --paths (Join-Path $Root "src") `
+    --hidden-import cv2 --hidden-import scenedetect --hidden-import PIL --hidden-import numpy `
+    (Join-Path $Root "src\hos_harvest\__main__.py")
 
 $Exe = Join-Path $Dist "$Name\$Name.exe"
 if (-not (Test-Path $Exe)) { throw "PyInstaller did not create $Exe" }

@@ -11,12 +11,32 @@ $Dist = Join-Path $Root "dist"
 $Build = Join-Path $Root "build"
 $Name = "HOS_HARVEST"
 
-if (-not (Get-Command py -ErrorAction SilentlyContinue)) { throw "Python launcher 'py' was not found. Install Python 3.11+ first." }
-if (-not (Test-Path $Venv)) { py -3.10 -m venv $Venv }
 $Python = Join-Path $Venv "Scripts\python.exe"
+if (-not (Test-Path $Python)) {
+    $LocalPython = Join-Path $Root ".venv\Scripts\python.exe"
+    if (Test-Path $LocalPython) {
+        $Python = $LocalPython
+    } else {
+        $PyLauncher = Get-Command py -ErrorAction SilentlyContinue
+        if (-not $PyLauncher) { throw "Python 3.10+ was not found. Install Python 3.10 or newer first." }
+        foreach ($Version in @("3.13", "3.12", "3.11", "3.10")) {
+            & $PyLauncher.Source -$Version -c "import sys" 2>$null
+            if ($LASTEXITCODE -eq 0) {
+                & $PyLauncher.Source -$Version -m venv $Venv
+                $Python = Join-Path $Venv "Scripts\python.exe"
+                break
+            }
+        }
+        if (-not (Test-Path $Python)) { throw "Python 3.10+ was not found. Install Python 3.10 or newer first." }
+    }
+}
 
-& $Python -m pip install --upgrade pip
-& $Python -m pip install ".[ui,build]"
+if ($Python -ne (Join-Path $Root ".venv\Scripts\python.exe")) {
+    & $Python -m pip install --upgrade pip
+    & $Python -m pip install ".[ui,build]"
+} else {
+    Write-Host "Using the existing project virtual environment; skipping dependency installation."
+}
 & $Python -m PyInstaller --noconfirm --clean --onedir --windowed --name $Name --paths (Join-Path $Root "src") `
     --add-data ((Join-Path $Root "assets\logo_linkedin.png") + ";assets") `
     --add-data ((Join-Path $Root "assets\hos_harvest.ico") + ";assets") `
@@ -41,6 +61,9 @@ if (Test-Path (Join-Path $Root "licenses")) {
 }
 if (Test-Path (Join-Path $Root "THIRD_PARTY_NOTICES.md")) {
     Copy-Item -LiteralPath (Join-Path $Root "THIRD_PARTY_NOTICES.md") -Destination (Join-Path $Dist "$Name\THIRD_PARTY_NOTICES.md") -Force
+}
+if (Test-Path (Join-Path $Root "LICENSE")) {
+    Copy-Item -LiteralPath (Join-Path $Root "LICENSE") -Destination (Join-Path $Dist "$Name\LICENSE") -Force
 }
 $Zip = Join-Path $Dist "HOS_HARVEST_windows_x64.zip"
 if (Test-Path $Zip) { Remove-Item -LiteralPath $Zip -Force }

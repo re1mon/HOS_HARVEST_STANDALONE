@@ -1,4 +1,4 @@
-HOS HARVEST v1.0.1
+HOS HARVEST v1.0.2
 Dependency versions used for the Windows portable build
 
 Runtime dependencies

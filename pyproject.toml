@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hos-harvest"
-version = "1.0.1"
-description = "HOS HARVEST standalone video frame harvesting engine"
+version = "1.0.2"
+description = "Portable Windows tool for turning movie footage into organized visual reference"
 requires-python = ">=3.10"
 dependencies = [
     "opencv-python>=4.8",

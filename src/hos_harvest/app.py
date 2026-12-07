@@ -10,7 +10,7 @@ from .pipeline import harvest_folder, harvest_video
 
 
 def run() -> int:
-    from PySide6.QtCore import QObject, QSettings, QThread, QTimer, Qt, Signal, Slot
+    from PySide6.QtCore import QObject, QSettings, QThread, QTimer, Qt, Signal, Slot, QPoint
     from PySide6.QtGui import QFont, QIcon, QPixmap
     from PySide6.QtWidgets import (
         QApplication, QFileDialog, QFormLayout, QHBoxLayout, QLabel,
@@ -70,6 +70,8 @@ def run() -> int:
             self.board_columns = QSpinBox(); self.board_columns.setRange(1, 20); self.board_columns.setValue(10)
             self.thumbnail_width = QSpinBox(); self.thumbnail_width.setRange(16, 1024); self.thumbnail_width.setValue(256)
             self.export_pureref = QCheckBox("Export PureRef scene (.pur)")
+            self.skip_completed = QCheckBox("Skip completed videos")
+            self.skip_completed.setChecked(True)
             self.status = QLabel("Ready")
             self.progress_bar = QProgressBar(); self.progress_bar.setRange(0, 1); self.progress_bar.setValue(0); self.progress_bar.setFormat("Ready"); self.progress_bar.setMinimumHeight(24)
             self.log = QTextEdit(); self.log.setReadOnly(True)
@@ -119,6 +121,7 @@ def run() -> int:
             form.addRow("Board columns", self.board_columns)
             form.addRow("Thumbnail width (px)", self.thumbnail_width)
             form.addRow("PureRef", self.export_pureref)
+            form.addRow("Batch processing", self.skip_completed)
 
             buttons = QHBoxLayout(); buttons.setContentsMargins(0, 0, 0, 0); buttons.setSpacing(6); buttons.addWidget(self.start_button); buttons.addWidget(self.cancel_button)
             layout = QVBoxLayout(); layout.setContentsMargins(10, 10, 10, 10); layout.setSpacing(8); layout.addWidget(self.header); layout.addLayout(form); layout.addLayout(buttons); layout.addWidget(self.status); layout.addWidget(self.progress_bar); layout.addWidget(self.log); layout.addWidget(self.footer)
@@ -130,7 +133,7 @@ def run() -> int:
         def _path_row(self, field, output):
             row = QWidget(); box = QHBoxLayout(row); box.setContentsMargins(0, 0, 0, 0); button = QPushButton("Browse")
             box.addWidget(field); box.addWidget(button)
-            button.clicked.connect(lambda: self._browse(field, output))
+            button.clicked.connect(lambda: self._browse(field, output, button))
             return row
 
         def _restore_focus(self):
@@ -138,13 +141,28 @@ def run() -> int:
             self.raise_()
             self.activateWindow()
 
-        def _browse(self, field, output):
+        def _browse(self, field, output, browse_button=None):
             if output:
                 path = QFileDialog.getExistingDirectory(self, "Choose output folder")
             else:
-                path, _ = QFileDialog.getOpenFileName(self, "Choose video, or cancel to choose a folder", filter="Video files (*.mp4 *.mov *.m4v *.avi *.mkv *.webm)")
-                if not path:
+                from PySide6.QtWidgets import QMenu
+
+                menu = QMenu(self)
+                choose_video = menu.addAction("Choose video file")
+                choose_folder = menu.addAction("Choose video folder")
+                anchor = browse_button or self.sender()
+                menu_position = anchor.mapToGlobal(QPoint(0, anchor.height())) if anchor else self.pos()
+                selected = menu.exec(menu_position)
+                if selected is choose_video:
+                    path, _ = QFileDialog.getOpenFileName(
+                        self,
+                        "Choose video file",
+                        filter="Video files (*.mp4 *.mov *.m4v *.avi *.mkv *.webm)",
+                    )
+                elif selected is choose_folder:
                     path = QFileDialog.getExistingDirectory(self, "Choose input folder")
+                else:
+                    path = ""
             if path: field.setText(path)
             QTimer.singleShot(0, self._restore_focus)
 
@@ -198,6 +216,7 @@ def run() -> int:
                 max_image_width=self.thumbnail_width.value(),
                 export_pureref=self.export_pureref.isChecked(),
                 pureref_path=pureref_path,
+                skip_completed=self.skip_completed.isChecked(),
             )
             self.thread = QThread(self); self.worker = Worker(source, output, config); self.worker.moveToThread(self.thread)
             self.thread.started.connect(self.worker.process); self.worker.progress.connect(self.on_progress); self.worker.completed.connect(self.on_complete); self.worker.failed.connect(self.on_failed); self.worker.completed.connect(self.thread.quit); self.worker.failed.connect(self.thread.quit); self.thread.finished.connect(self.thread.deleteLater)
@@ -228,7 +247,10 @@ def run() -> int:
         def on_complete(self, results):
             self.progress_timer.stop()
             count = sum(len(result.items) for result in results)
+            skipped = sum(1 for result in results if result.skipped)
             self.log.append(f"Completed {len(results)} video(s); {count} image(s) kept.")
+            if skipped:
+                self.log.append(f"Skipped {skipped} unchanged completed video(s).")
             for result in results:
                 for error in result.errors:
                     self.log.append(f"Warning: {error}")

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from threading import Event
 
@@ -8,6 +9,50 @@ from .imaging import make_contact_sheet, save_frame
 from .models import HarvestConfig, HarvestItem, HarvestResult, ProgressCallback
 from .pureref import export_scene
 from .quality import score_frame
+
+
+COMPLETION_FILE = ".hos_harvest_complete.json"
+
+
+def _completion_data(video_path: Path, config: HarvestConfig) -> dict:
+    stat = video_path.stat()
+    return {
+        "version": 1,
+        "source": {
+            "name": video_path.name,
+            "size": stat.st_size,
+            "modified_ns": stat.st_mtime_ns,
+        },
+        "settings": {
+            "scene_threshold": config.scene_threshold,
+            "scene_length_seconds": config.scene_length_seconds,
+            "image_scale": config.image_scale,
+            "png_compression": config.png_compression,
+            "frames_per_scene": config.frames_per_scene,
+            "min_sharpness": config.min_sharpness,
+            "min_contrast": config.min_contrast,
+            "increment": config.increment,
+            "board_columns": config.board_columns,
+            "max_image_width": config.max_image_width,
+            "generate_board": config.generate_board,
+            "export_pureref": config.export_pureref,
+        },
+    }
+
+
+def _is_completed(video_path: Path, output_dir: Path, config: HarvestConfig) -> bool:
+    marker = output_dir / COMPLETION_FILE
+    if not marker.is_file():
+        return False
+    try:
+        return json.loads(marker.read_text(encoding="utf-8")) == _completion_data(video_path, config)
+    except (OSError, ValueError):
+        return False
+
+
+def _write_completion_marker(video_path: Path, output_dir: Path, config: HarvestConfig) -> None:
+    marker = output_dir / COMPLETION_FILE
+    marker.write_text(json.dumps(_completion_data(video_path, config), indent=2) + "\n", encoding="utf-8")
 
 
 def harvest_video(
@@ -21,6 +66,11 @@ def harvest_video(
     cancel = cancel or Event()
     output_dir = config.output_dir / video_path.stem
     result = HarvestResult(video_path, output_dir)
+    if config.skip_completed and _is_completed(video_path, output_dir, config):
+        result.skipped = True
+        if progress:
+            progress(f"{video_path.name} — skipped (already completed)", 1, 1)
+        return result
     capture = cv2.VideoCapture(str(video_path))
     if not capture.isOpened():
         raise OSError(f"Could not open video: {video_path}")
@@ -88,6 +138,8 @@ def harvest_video(
                 )
             except Exception as exc:  # noqa: BLE001 - optional integration must not lose harvested images
                 result.errors.append(f"PureRef export failed: {exc}")
+        if not config.dry_run and not cancel.is_set() and not result.errors:
+            _write_completion_marker(video_path, output_dir, config)
     finally:
         capture.release()
     return result

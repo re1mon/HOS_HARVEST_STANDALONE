@@ -24,6 +24,7 @@ class HarvestConfig:
     generate_board: bool = True
     export_pureref: bool = False
     pureref_path: Path | None = None
+    skip_completed: bool = True
 
 
 @dataclass(slots=True)
@@ -50,6 +51,7 @@ class HarvestResult:
     board_path: Path | None = None
     pureref_path: Path | None = None
     errors: list[str] = field(default_factory=list)
+    skipped: bool = False
 
 
 ProgressCallback = Callable[[str, int, int], None]

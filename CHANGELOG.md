@@ -1,0 +1,25 @@
+# Changelog
+
+## [1.0.2] — Improved batch processing
+
+### Added
+
+- Explicit input browsing choices for a single video file or a video folder.
+- Batch processing documentation for folders containing multiple videos.
+- **Skip completed videos** option with source and settings validation.
+- Completion manifests stored inside each finished video output folder.
+
+## [1.0.1] — Initial public release
+
+### Added
+
+- Portable Windows application.
+- Single and multiple video processing.
+- Scene detection with PySceneDetect.
+- Sharpness and contrast filtering with OpenCV.
+- Sequential image export and PNG compression.
+- Contact-sheet generation with board-column and thumbnail-size controls.
+- Optional PureRef `.pur` export.
+- Progress reporting and cancellation.
+- Saved application settings.
+- MIT license and third-party dependency notices.

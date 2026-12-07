@@ -7,7 +7,7 @@ This document describes the current desktop controls and the Python
 
 | Control | Default | Range / values | Meaning |
 | --- | ---: | --- | --- |
-| Input video or folder | — | Existing file or folder | A single supported video, or a folder of videos. |
+| Input video or folder | — | Existing file or folder | Choose a single supported video or choose a folder containing videos. |
 | Output folder | — | Existing folder | Root folder for generated images and boards. |
 | Adaptive threshold | `3.50` | `0.00–4.00` | PySceneDetect adaptive scene threshold. Lower values generally detect more changes. |
 | Minimum scene length (s) | `4.00` | `0–60` | Minimum duration of a detected scene. |
@@ -20,6 +20,7 @@ This document describes the current desktop controls and the Python
 | Board columns | `10` | `1–20` | Number of columns in the contact sheet. |
 | Thumbnail width | `256` | `16–1024 px` | Maximum dimension used for contact-sheet thumbnails. |
 | Export PureRef scene | Off | Checkbox | Creates a `.pur` scene from the final kept images. |
+| Skip completed videos | On | Checkbox | Skips a video only when its source size, modification time, and processing settings match the completion manifest. |
 
 The contact sheet preserves image aspect ratios. Rows are packed using the
 actual thumbnail heights, so normal video frames do not create artificial gaps
@@ -35,8 +36,17 @@ output/
     ├── frame_00001.png
     ├── frame_00002.png
     ├── contact_sheet.jpg
-    └── example_harvest.pur       # only when PureRef export is enabled
+    ├── example_harvest.pur       # only when PureRef export is enabled
+    └── .hos_harvest_complete.json
 ```
+
+When a folder is selected, the same structure is created once for each video,
+using the video filename as the output subfolder name.
+
+The completion manifest is created only after a video finishes without
+cancellation or reported errors. It is an internal file used by the
+**Skip completed videos** option. Delete it, delete the output subfolder, or
+disable the option to force a reprocess.
 
 The `.pur` file contains the images that remain after quality filtering and
 collection increment reduction. PureRef is checked before processing begins;
@@ -51,6 +61,8 @@ PureRef export, or cancel the run.
 - `dry_run`: process without writing generated image files.
 - `generate_board`: enable or disable contact-sheet generation.
 - `pureref_path`: optional path selected for `PureRef.exe`.
+- `skip_completed`: skip unchanged videos with a matching completion manifest
+  (default `True`).
 
 `src/hos_harvest/config.py` can serialize a `HarvestConfig` to JSON and load it
 again. The current desktop interface uses Windows application settings to

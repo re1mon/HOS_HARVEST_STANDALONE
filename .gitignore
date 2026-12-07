@@ -9,6 +9,8 @@ __pycache__/
 # Build outputs
 build/
 dist/
+dist_release*/
+HOS_HARVEST_v*.zip
 *.spec
 
 # Local configuration and media

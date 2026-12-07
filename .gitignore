@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.build-venv/
+.pytest_cache/
+
+# Build outputs
+build/
+dist/
+*.spec
+
+# Local configuration and media
+config.local.json
+input/
+output/
+media/
+*.mp4
+*.mov
+*.m4v
+*.avi
+*.mkv
+*.webm
+*.hip
+*.hiplc
+*.hda
+
+# Signing material
+*.pfx
+*.p12
+*.pem
+*.key
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+

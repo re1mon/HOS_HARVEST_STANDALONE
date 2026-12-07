@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hos-harvest"
+version = "0.1.0"
+description = "HOS HARVEST standalone video frame harvesting engine"
+requires-python = ">=3.11"
+dependencies = [
+    "opencv-python>=4.8",
+    "Pillow>=10.0",
+    "scenedetect[opencv]>=0.6.3",
+]
+
+[project.optional-dependencies]
+ui = ["PySide6>=6.6"]
+build = ["pyinstaller>=6.0"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+hos-harvest = "hos_harvest.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+

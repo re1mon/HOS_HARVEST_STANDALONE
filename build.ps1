@@ -18,6 +18,9 @@ $Python = Join-Path $Venv "Scripts\python.exe"
 & $Python -m pip install --upgrade pip
 & $Python -m pip install ".[ui,build]"
 & $Python -m PyInstaller --noconfirm --clean --onedir --windowed --name $Name --paths (Join-Path $Root "src") `
+    --add-data ((Join-Path $Root "assets\logo_linkedin.png") + ";assets") `
+    --add-data ((Join-Path $Root "assets\hos_harvest.ico") + ";assets") `
+    --icon (Join-Path $Root "assets\hos_harvest.ico") `
     --hidden-import cv2 --hidden-import scenedetect --hidden-import PIL --hidden-import numpy `
     (Join-Path $Root "src\hos_harvest\__main__.py")
 
@@ -39,7 +42,11 @@ if (Test-Path (Join-Path $Root "licenses")) {
 if (Test-Path (Join-Path $Root "THIRD_PARTY_NOTICES.md")) {
     Copy-Item -LiteralPath (Join-Path $Root "THIRD_PARTY_NOTICES.md") -Destination (Join-Path $Dist "$Name\THIRD_PARTY_NOTICES.md") -Force
 }
+$Zip = Join-Path $Dist "HOS_HARVEST_windows_x64.zip"
+if (Test-Path $Zip) { Remove-Item -LiteralPath $Zip -Force }
+Compress-Archive -Path (Join-Path $Dist "$Name\*") -DestinationPath $Zip -CompressionLevel Optimal
 Write-Host "Built: $Exe"
+Write-Host "ZIP: $Zip"
 Write-Host "SHA256: $Hash"
 Write-Host "Distribution mode: onedir portable folder (zip it without modifying contents)."
 

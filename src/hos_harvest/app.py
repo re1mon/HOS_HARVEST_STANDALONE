@@ -20,7 +20,7 @@ HOS_HEADER = r"""⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣾⣿⣿⣿⡿⠐⣁⣀⣀⢀⣾⣤⢤⣶⣿⣿⣦⡀⠀⠀⠀⠀⢸⠇⠀⠀⡾⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣿⣿⣿⣿⣿⣇⣾⣿⣿⣿⡇⠀⠻⣽⣿⣿⣿⡿⠿⣦⠀⠀⠀⡟⠀⠀⢰⠇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀ v1.0
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⣼⣿⣿⣿⣿⣿⣿⡟⣌⡻⠛⠁⢰⠸⡔⣤⣉⡩⠐⠁⠀⢸⡇⠀⢰⠃⠀⠀⡎⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⣾⣿⣿⣿⣿⣿⣿⣿⣇⠀⠉⠀⠀⠀⠀⠀⠈⠙⠻⣶⢶⣶⣾⠇⢀⡏⠀⠀⠰⢣⠀⠀⠀⠀⠀      Detailed guide below.⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⣾⣿⣿⣿⣿⣿⣿⣿⣇⠀⠉⠀⠀⠀⠀⠀⠈⠙⠻⣶⢶⣶⣾⠇⢀⡏⠀⠀⠰⢣⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ⠀⠀⠀⠀⠀⠀⠀⣼⣿⣿⢋⣿⣿⣿⣿⣿⣿⣿⣷⠀⠤⠒⠒⠓⠘⠀⢴⢏⡟⠈⣿⠀⡞⠀⠀⢀⡇⠀⠣⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ⠀⠀⠀⠀⠀⠀⣼⣿⡿⠁⣸⣿⣿⣿⣿⣿⣿⣿⣿⠀⡰⠞⠛⠛⠛⠳⠶⠿⠁⣰⣿⣼⠃⠀⠀⡼⢿⣶⡀⡇⠀⢀⠔⠚⠛⢷⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ⠀⠀⠀⠀⠀⣼⣿⠟⠀⠀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣄⣿⠟⠋⠉⠉⠁⠀⠀⢠⣿⣿⠃⠀⠀⠰⠁⠘⢿⠔⢀⣠⠇⣶⣶⣶⢠⣆⠙⣧⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
@@ -31,11 +31,12 @@ HOS_HEADER = r"""⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 
 
 def run() -> int:
-    from PySide6.QtCore import QObject, QThread, Signal, Slot
+    from PySide6.QtCore import QObject, QSettings, QThread, QTimer, Qt, Signal, Slot
+    from PySide6.QtGui import QFont, QIcon, QPixmap
     from PySide6.QtWidgets import (
         QApplication, QFileDialog, QFormLayout, QHBoxLayout, QLabel,
         QLineEdit, QMainWindow, QMessageBox, QPushButton, QProgressBar,
-        QSpinBox, QDoubleSpinBox, QTextEdit, QPlainTextEdit, QVBoxLayout, QWidget,
+        QSpinBox, QDoubleSpinBox, QTextEdit, QPlainTextEdit, QCheckBox, QVBoxLayout, QWidget,
     )
 
     class Worker(QObject):
@@ -66,9 +67,16 @@ def run() -> int:
         def __init__(self):
             super().__init__()
             self.setWindowTitle("HOS HARVEST — Standalone")
-            self.resize(1100, 820)
+            self.resize(640, 950)
+            self.setFixedWidth(640)
             self.thread = None
             self.worker = None
+            self.settings = QSettings("Houdini Oversimplified", "HOS HARVEST")
+            self.progress_seconds = 0
+            self.progress_phase = "Preparing"
+            self.progress_timer = QTimer(self)
+            self.progress_timer.setInterval(1000)
+            self.progress_timer.timeout.connect(self._update_progress_timer)
 
             self.source = QLineEdit()
             self.output = QLineEdit()
@@ -82,19 +90,43 @@ def run() -> int:
             self.increment = QSpinBox(); self.increment.setRange(1, 100); self.increment.setValue(4)
             self.board_columns = QSpinBox(); self.board_columns.setRange(1, 20); self.board_columns.setValue(10)
             self.thumbnail_width = QSpinBox(); self.thumbnail_width.setRange(16, 1024); self.thumbnail_width.setValue(256)
+            self.export_pureref = QCheckBox("Export PureRef scene (.pur)")
             self.status = QLabel("Ready")
             self.progress_bar = QProgressBar(); self.progress_bar.setRange(0, 1); self.progress_bar.setValue(0); self.progress_bar.setFormat("Ready"); self.progress_bar.setMinimumHeight(24)
             self.log = QTextEdit(); self.log.setReadOnly(True)
+            self.footer = QLabel(
+                'Gerardo Justel  ·  '
+                '<a href="https://www.instagram.com/re1mon/">@re1mon</a>  ·  '
+                '<a href="https://x.com/GerardoJustel">X / GerardoJustel</a>'
+            )
+            self.footer.setOpenExternalLinks(True)
+            self.footer.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            self.footer.setStyleSheet("QLabel{color:#8f8f8f;padding:4px 0;} QLabel a{color:#ffffff;text-decoration:none;} QLabel a:hover{text-decoration:underline;}")
             self.start_button = QPushButton("START HARVEST")
             self.cancel_button = QPushButton("CANCEL")
             self.cancel_button.setEnabled(False)
-            self.header = QPlainTextEdit(HOS_HEADER)
-            self.header.setReadOnly(True)
-            self.header.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
+            self.header = QWidget()
+            header_layout = QVBoxLayout(self.header)
+            header_layout.setContentsMargins(8, 8, 8, 8)
+            header_layout.setSpacing(6)
+            self.logo = QLabel()
+            self.logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            logo_root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[2]))
+            logo_path = logo_root / "assets" / "logo_linkedin.png"
+            logo = QPixmap(str(logo_path))
+            self.logo.setPixmap(logo.scaled(560, 250, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
+            self.title_label = QLabel("TOP HARVEST STANDALONE — MOVIE REFERENCE TOOL")
+            self.title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            self.title_label.setStyleSheet("QLabel{color:#ffffff;font-weight:600;letter-spacing:1px;}")
+            header_layout.addWidget(self.logo, 1)
+            header_layout.addWidget(self.title_label)
             self.header.setFixedHeight(330)
-            self.header.setStyleSheet("QPlainTextEdit{background:#08080d;color:#d8d0dc;border:1px solid #38253f;padding:8px;font-family:Consolas,monospace;font-size:9px;}")
+            self.header.setStyleSheet("QWidget{background:#000000;border:none;}")
 
             form = QFormLayout()
+            form.setContentsMargins(0, 0, 0, 0)
+            form.setHorizontalSpacing(12)
+            form.setVerticalSpacing(5)
             form.addRow("Input video or folder", self._path_row(self.source, False))
             form.addRow("Output folder", self._path_row(self.output, True))
             form.addRow("Adaptive threshold", self.threshold)
@@ -107,11 +139,12 @@ def run() -> int:
             form.addRow("Collection increment", self.increment)
             form.addRow("Board columns", self.board_columns)
             form.addRow("Thumbnail width (px)", self.thumbnail_width)
+            form.addRow("PureRef", self.export_pureref)
 
-            buttons = QHBoxLayout(); buttons.addWidget(self.start_button); buttons.addWidget(self.cancel_button)
-            layout = QVBoxLayout(); layout.addWidget(self.header); layout.addLayout(form); layout.addLayout(buttons); layout.addWidget(self.status); layout.addWidget(self.progress_bar); layout.addWidget(self.log)
+            buttons = QHBoxLayout(); buttons.setContentsMargins(0, 0, 0, 0); buttons.setSpacing(6); buttons.addWidget(self.start_button); buttons.addWidget(self.cancel_button)
+            layout = QVBoxLayout(); layout.setContentsMargins(10, 10, 10, 10); layout.setSpacing(8); layout.addWidget(self.header); layout.addLayout(form); layout.addLayout(buttons); layout.addWidget(self.status); layout.addWidget(self.progress_bar); layout.addWidget(self.log); layout.addWidget(self.footer)
             root = QWidget(); root.setLayout(layout); self.setCentralWidget(root)
-            self.setStyleSheet("QMainWindow,QWidget{background:#101017;color:#ddd5e0} QLabel{color:#c9bfcc} QLineEdit,QTextEdit,QPlainTextEdit,QDoubleSpinBox,QSpinBox{background:#181620;border:1px solid #403048;padding:5px;color:#eee8f0} QLineEdit:focus,QTextEdit:focus,QDoubleSpinBox:focus,QSpinBox:focus{border:1px solid #ad3b9f} QPushButton{background:#8e237e;border:1px solid #bd4bae;color:#fff4ff;padding:8px} QPushButton:hover{background:#ad3299} QPushButton:pressed{background:#681b60} QPushButton:disabled{background:#302935;color:#8c8390} QProgressBar{background:#181620;border:1px solid #403048;text-align:center;color:#eee8f0} QProgressBar::chunk{background:#982989} QScrollBar:vertical,QScrollBar:horizontal{background:#121119} QScrollBar::handle{background:#503957}")
+            self.setStyleSheet("QMainWindow,QWidget{background:#000000;color:#f2f2f2} QLabel{color:#e6e6e6} QLineEdit,QTextEdit,QPlainTextEdit,QDoubleSpinBox,QSpinBox{background:#0b0b0b;border:1px solid #3a3a3a;padding:4px;color:#ffffff;min-height:24px} QLineEdit:focus,QTextEdit:focus,QDoubleSpinBox:focus,QSpinBox:focus{border:1px solid #ffffff} QPushButton{background:#f0f0f0;border:1px solid #ffffff;color:#000000;padding:6px 10px;min-height:28px} QPushButton:hover{background:#ffffff} QPushButton:pressed{background:#bdbdbd} QPushButton:disabled{background:#242424;color:#888888;border:1px solid #444444} QProgressBar{background:#0b0b0b;border:1px solid #3a3a3a;text-align:center;color:#ffffff;min-height:22px} QProgressBar::chunk{background:#ffffff} QScrollBar:vertical,QScrollBar:horizontal{background:#080808} QScrollBar::handle{background:#5a5a5a}")
             self.start_button.clicked.connect(self.start)
             self.cancel_button.clicked.connect(self.cancel)
 
@@ -135,6 +168,36 @@ def run() -> int:
             if not source.exists() or not output:
                 QMessageBox.warning(self, "HOS HARVEST", "Choose a valid input and output path first.")
                 return
+            pureref_path = None
+            if self.export_pureref.isChecked():
+                from .pureref import find_pureref
+
+                saved_path = self.settings.value("pureref_path", "", str)
+                if saved_path and Path(saved_path).is_file():
+                    pureref_path = Path(saved_path)
+                else:
+                    pureref_path = find_pureref()
+                if pureref_path is None:
+                    selected, _ = QFileDialog.getOpenFileName(
+                        self,
+                        "Locate PureRef.exe",
+                        "",
+                        "PureRef executable (PureRef.exe);;Executable files (*.exe)",
+                    )
+                    if selected:
+                        pureref_path = Path(selected)
+                        self.settings.setValue("pureref_path", str(pureref_path))
+                    else:
+                        continue_without = QMessageBox.question(
+                            self,
+                            "PureRef not found",
+                            "PureRef was not located. Continue without exporting a .pur scene?",
+                            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                            QMessageBox.StandardButton.Yes,
+                        )
+                        if continue_without == QMessageBox.StandardButton.No:
+                            return
+                        self.export_pureref.setChecked(False)
             config = HarvestConfig(
                 source if source.is_dir() else source.parent,
                 output,
@@ -148,22 +211,50 @@ def run() -> int:
                 increment=self.increment.value(),
                 board_columns=self.board_columns.value(),
                 max_image_width=self.thumbnail_width.value(),
+                export_pureref=self.export_pureref.isChecked(),
+                pureref_path=pureref_path,
             )
             self.thread = QThread(self); self.worker = Worker(source, output, config); self.worker.moveToThread(self.thread)
             self.thread.started.connect(self.worker.process); self.worker.progress.connect(self.on_progress); self.worker.completed.connect(self.on_complete); self.worker.failed.connect(self.on_failed); self.worker.completed.connect(self.thread.quit); self.worker.failed.connect(self.thread.quit); self.thread.finished.connect(self.thread.deleteLater)
-            self.start_button.setEnabled(False); self.cancel_button.setEnabled(True); self.log.clear(); self.status.setText("Preparing video and detecting scenes…"); self.progress_bar.setRange(0, 0); self.progress_bar.setFormat("Working…"); self.thread.start()
+            self.start_button.setEnabled(False); self.cancel_button.setEnabled(True); self.log.clear(); self.status.setText("Preparing video and detecting scenes…"); self.progress_seconds = 0; self.progress_phase = "Preparing"; self.progress_bar.setRange(0, 1); self.progress_bar.setValue(0); self.progress_bar.setFormat("Preparing… 0s"); self.progress_timer.start(); self.thread.start()
 
         def cancel(self):
-            if self.worker: self.worker.cancel_event.set(); self.status.setText("Cancelling…"); self.progress_bar.setRange(0, 0); self.progress_bar.setFormat("Cancelling…")
+            if self.worker: self.worker.cancel_event.set(); self.status.setText("Cancelling…"); self.progress_bar.setRange(0, 1); self.progress_bar.setValue(0); self.progress_bar.setFormat("Cancelling…")
+
+        def _update_progress_timer(self):
+            self.progress_seconds += 1
+            self.progress_bar.setFormat(f"{self.progress_phase}… {self.progress_seconds}s")
 
         def on_progress(self, name, done, total):
-            self.progress_bar.setRange(0, max(1, total)); self.progress_bar.setValue(done); self.progress_bar.setFormat(f"Scene {done} / {total}"); self.status.setText(f"{name} — scene {done}/{total}")
+            phase = name.rsplit(" — ", 1)[-1].strip().capitalize()
+            if total <= 0:
+                self.progress_phase = phase
+                self.progress_timer.start()
+                self.progress_bar.setRange(0, 1); self.progress_bar.setValue(0); self.progress_bar.setFormat(f"{phase}… {self.progress_seconds}s")
+                self.status.setText(f"{name}…")
+                return
+            self.progress_timer.stop(); self.progress_bar.setRange(0, max(1, total)); self.progress_bar.setValue(done)
+            if "extracting images" in name:
+                self.progress_bar.setFormat(f"Images {done} / {total}")
+            else:
+                self.progress_bar.setFormat(f"{phase} {done} / {total}")
+            self.status.setText(f"{name} — {done}/{total}")
 
         def on_complete(self, results):
-            count = sum(len(result.items) for result in results); self.log.append(f"Completed {len(results)} video(s); {count} image(s) kept."); self.status.setText("Complete"); self.progress_bar.setRange(0, 1); self.progress_bar.setValue(1); self.progress_bar.setFormat("Complete"); self.start_button.setEnabled(True); self.cancel_button.setEnabled(False)
+            self.progress_timer.stop()
+            count = sum(len(result.items) for result in results)
+            self.log.append(f"Completed {len(results)} video(s); {count} image(s) kept.")
+            for result in results:
+                for error in result.errors:
+                    self.log.append(f"Warning: {error}")
+            self.status.setText("Complete"); self.progress_bar.setRange(0, 1); self.progress_bar.setValue(1); self.progress_bar.setFormat("Complete"); self.start_button.setEnabled(True); self.cancel_button.setEnabled(False)
 
         def on_failed(self, message):
-            self.log.append(message); self.status.setText("Failed"); self.progress_bar.setRange(0, 1); self.progress_bar.setValue(0); self.progress_bar.setFormat("Failed"); self.start_button.setEnabled(True); self.cancel_button.setEnabled(False); QMessageBox.critical(self, "HOS HARVEST", message)
+            self.progress_timer.stop(); self.log.append(message); self.status.setText("Failed"); self.progress_bar.setRange(0, 1); self.progress_bar.setValue(0); self.progress_bar.setFormat("Failed"); self.start_button.setEnabled(True); self.cancel_button.setEnabled(False); QMessageBox.critical(self, "HOS HARVEST", message)
 
-    app = QApplication(sys.argv); window = Window(); window.show(); return app.exec()
+    app = QApplication(sys.argv)
+    app_root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[2]))
+    app.setWindowIcon(QIcon(str(app_root / "assets" / "hos_harvest.ico")))
+    app.setFont(QFont("Segoe UI", 10))
+    window = Window(); window.show(); return app.exec()
 

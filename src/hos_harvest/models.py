@@ -22,6 +22,8 @@ class HarvestConfig:
     board_columns: int = 10
     max_image_width: int = 256
     generate_board: bool = True
+    export_pureref: bool = False
+    pureref_path: Path | None = None
 
 
 @dataclass(slots=True)
@@ -46,6 +48,7 @@ class HarvestResult:
     output_dir: Path
     items: list[HarvestItem] = field(default_factory=list)
     board_path: Path | None = None
+    pureref_path: Path | None = None
     errors: list[str] = field(default_factory=list)
 
 

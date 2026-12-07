@@ -31,6 +31,12 @@ if ($Sign) {
 
 $Hash = (Get-FileHash -Algorithm SHA256 $Exe).Hash
 $Hash | Set-Content -LiteralPath (Join-Path $Dist "$Name.sha256") -Encoding ascii
+if (Test-Path (Join-Path $Root "licenses")) {
+    Copy-Item -LiteralPath (Join-Path $Root "licenses") -Destination (Join-Path $Dist "$Name\licenses") -Recurse -Force
+}
+if (Test-Path (Join-Path $Root "THIRD_PARTY_NOTICES.md")) {
+    Copy-Item -LiteralPath (Join-Path $Root "THIRD_PARTY_NOTICES.md") -Destination (Join-Path $Dist "$Name\THIRD_PARTY_NOTICES.md") -Force
+}
 Write-Host "Built: $Exe"
 Write-Host "SHA256: $Hash"
 Write-Host "Distribution mode: onedir portable folder (zip it without modifying contents)."

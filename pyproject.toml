@@ -18,6 +18,11 @@ ui = ["PySide6>=6.6"]
 build = ["pyinstaller>=6.0"]
 dev = ["pytest>=8.0"]
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+
 [project.scripts]
 hos-harvest = "hos_harvest.cli:main"
 

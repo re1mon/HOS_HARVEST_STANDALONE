@@ -40,6 +40,14 @@ signing. To sign the executable with a certificate installed in Windows:
 The build intentionally uses `onedir` instead of `onefile` to reduce temporary
 self-extraction behavior and make security review easier.
 
+## Dependencies and CI
+
+Dependencies are installed by the build and CI environments; they are not
+committed into Git. The Windows workflow runs tests, creates a portable build,
+copies third-party notices, creates a ZIP artifact, and publishes a SHA-256 file.
+The project license is intentionally not selected yet; choose that before making
+the repository public.
+
 ## Development setup
 
 Use Python 3.11+ on Windows. The application is designed to run offline after

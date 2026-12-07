@@ -1,0 +1,47 @@
+name: Windows build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install development dependencies
+        run: python -m pip install ".[ui,build,dev]"
+
+      - name: Run tests
+        run: python -m pytest
+
+      - name: Build portable application
+        shell: pwsh
+        run: .\build.ps1
+
+      - name: Archive portable application
+        shell: pwsh
+        run: Compress-Archive -Path dist\HOS_HARVEST -DestinationPath dist\HOS_HARVEST_windows_x64.zip
+
+      - name: Upload portable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HOS_HARVEST_windows_x64
+          path: |
+            dist/HOS_HARVEST_windows_x64.zip
+            dist/HOS_HARVEST.sha256
+

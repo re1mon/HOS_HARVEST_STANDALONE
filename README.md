@@ -13,6 +13,17 @@ required. The application works offline.
 
 Keep `HOS_HARVEST.exe` beside the `_internal` folder after extracting the ZIP.
 
+## Main options
+
+- **Scene detection** — finds cuts and divides the video into scenes.
+- **Images per scene** — extracts one or more representative frames.
+- **Sharpness and contrast** — filters out weak or unusable frames.
+- **Collection increment** — keeps every Nth accepted image.
+- **Board columns** — controls the contact-sheet layout.
+- **Thumbnail width** — controls the image size on the contact sheet.
+- **PNG compression** — controls the generated file size.
+- **PureRef export** — optionally creates a `.pur` scene from the final images.
+
 ## Features
 
 - Video scene detection and frame extraction.

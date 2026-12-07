@@ -16,7 +16,7 @@ def save_frame(frame, path: Path, compression: int, scale: float = 1.0) -> None:
 
 
 def make_contact_sheet(paths: list[Path], output: Path, columns: int, width: int) -> None:
-    from PIL import Image, ImageOps, ImageDraw
+    from PIL import Image
 
     if not paths:
         return
@@ -24,14 +24,19 @@ def make_contact_sheet(paths: list[Path], output: Path, columns: int, width: int
     thumbs = []
     for path in paths:
         with Image.open(path) as image:
-            image = ImageOps.contain(image.convert("RGB"), (thumb_width, thumb_width))
-            canvas = Image.new("RGB", (thumb_width, thumb_width), "#17191d")
-            canvas.paste(image, ((thumb_width - image.width) // 2, (thumb_width - image.height) // 2))
-            thumbs.append(canvas)
-    rows = (len(thumbs) + columns - 1) // columns
-    sheet = Image.new("RGB", (thumb_width * columns, thumb_width * rows), "#0d0f12")
-    for index, thumb in enumerate(thumbs):
-        sheet.paste(thumb, ((index % columns) * thumb_width, (index // columns) * thumb_width))
+            image = image.convert("RGB")
+            scale = min(thumb_width / image.width, thumb_width / image.height)
+            size = (max(1, round(image.width * scale)), max(1, round(image.height * scale)))
+            thumbs.append(image.resize(size, Image.Resampling.LANCZOS))
+
+    rows = [thumbs[index:index + columns] for index in range(0, len(thumbs), columns)]
+    row_heights = [max(thumb.height for thumb in row) for row in rows]
+    sheet = Image.new("RGB", (thumb_width * columns, sum(row_heights)), "#0d0f12")
+    y = 0
+    for row, row_height in zip(rows, row_heights):
+        for column, thumb in enumerate(row):
+            sheet.paste(thumb, (column * thumb_width, y))
+        y += row_height
     output.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(output, format="JPEG", quality=92, optimize=True)
 

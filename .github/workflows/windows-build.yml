@@ -48,9 +48,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          gh release create "${{ github.ref_name }}" `
-            dist/HOS_HARVEST_windows_x64.zip `
-            dist/HOS_HARVEST.sha256 `
-            --title "HOS HARVEST ${{ github.ref_name }}" `
-            --generate-notes
+          $tag = "${{ github.ref_name }}"
+          $assets = @(
+            "dist/HOS_HARVEST_windows_x64.zip",
+            "dist/HOS_HARVEST.sha256"
+          )
+
+          # Manual releases and reruns should update the existing release
+          # instead of failing when the tag already has a GitHub release.
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $assets --clobber
+          } else {
+            gh release create $tag $assets `
+              --title "HOS HARVEST $tag" `
+              --generate-notes
+          }
 

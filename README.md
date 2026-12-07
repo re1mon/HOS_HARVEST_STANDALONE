@@ -13,6 +13,10 @@ required. The application works offline.
 
 Keep `HOS_HARVEST.exe` beside the `_internal` folder after extracting the ZIP.
 
+## Interface
+
+![HOS HARVEST interface](assets/screenshots/interface.png)
+
 ## Main options
 
 - **Scene detection** — finds cuts and divides the video into scenes.

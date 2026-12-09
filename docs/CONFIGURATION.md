@@ -20,7 +20,7 @@ This document describes the current desktop controls and the Python
 | Board columns | `10` | `1–20` | Number of columns in the contact sheet. |
 | Thumbnail width | `256` | `16–1024 px` | Maximum dimension used for contact-sheet thumbnails. |
 | Export PureRef scene | Off | Checkbox | Creates a `.pur` scene from the final kept images. |
-| Skip completed videos | On | Checkbox | Skips a video only when its source size, modification time, and processing settings match the completion manifest. |
+| Skip completed videos | On | Checkbox | Skips video processing when its source and processing settings match the completion manifest. Board and PureRef changes reuse the existing exported frames. |
 
 The contact sheet preserves image aspect ratios. Rows are packed using the
 actual thumbnail heights, so normal video frames do not create artificial gaps
@@ -48,10 +48,24 @@ cancellation or reported errors. It is an internal file used by the
 **Skip completed videos** option. Delete it, delete the output subfolder, or
 disable the option to force a reprocess.
 
+When only **Board columns**, **Thumbnail width**, contact-sheet generation, or
+PureRef export changes, HOS HARVEST reuses the existing `frame_*.png` files and
+regenerates the requested outputs without reopening the video. Changes to the
+source, scene detection, extraction, filtering, or collection settings still
+run the full harvest.
+
 The `.pur` file contains the images that remain after quality filtering and
 collection increment reduction. PureRef is checked before processing begins;
 if it is not detected, the user can locate `PureRef.exe`, continue without
 PureRef export, or cancel the run.
+
+Retained frame files are renumbered after collection filtering, so the final
+output sequence remains gap-free even when an increment greater than one is
+used.
+
+Cancellation stops after the current detector or frame operation returns. An
+interrupted video does not receive a completion marker, so it can be resumed
+normally on the next run.
 
 ## Engine configuration fields
 

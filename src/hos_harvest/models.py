@@ -52,6 +52,8 @@ class HarvestResult:
     pureref_path: Path | None = None
     errors: list[str] = field(default_factory=list)
     skipped: bool = False
+    reused: bool = False
+    cancelled: bool = False
 
 
 ProgressCallback = Callable[[str, int, int], None]

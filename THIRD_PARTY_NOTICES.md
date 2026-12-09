@@ -2,7 +2,7 @@
 
 HOS HARVEST application code is released under the MIT License in `LICENSE`.
 Third-party components remain under their own licenses. The exact versions
-used for the v1.0.3 Windows build are recorded in
+used for the v1.0.4 Windows build are recorded in
 `licenses/DEPENDENCY_VERSIONS.txt`.
 
 HOS HARVEST bundles third-party components when packaged with PyInstaller. Keep

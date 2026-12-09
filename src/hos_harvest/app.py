@@ -253,13 +253,20 @@ def run() -> int:
             self.progress_timer.stop()
             count = sum(len(result.items) for result in results)
             skipped = sum(1 for result in results if result.skipped)
+            reused = sum(1 for result in results if result.reused)
+            cancelled = any(result.cancelled for result in results) or bool(self.worker and self.worker.cancel_event.is_set())
             self.log.append(f"Completed {len(results)} video(s); {count} image(s) kept.")
             if skipped:
                 self.log.append(f"Skipped {skipped} unchanged completed video(s).")
+            if reused:
+                self.log.append(f"Regenerated output(s) from existing images for {reused} video(s).")
+            if cancelled:
+                self.log.append("Cancellation requested; no completion marker was written for the interrupted video.")
             for result in results:
                 for error in result.errors:
                     self.log.append(f"Warning: {error}")
-            self.status.setText("Complete"); self.progress_bar.setRange(0, 1); self.progress_bar.setValue(1); self.progress_bar.setFormat("Complete"); self.start_button.setEnabled(True); self.cancel_button.setEnabled(False)
+            final_status = "Cancelled" if cancelled else "Complete"
+            self.status.setText(final_status); self.progress_bar.setRange(0, 1); self.progress_bar.setValue(0 if cancelled else 1); self.progress_bar.setFormat(final_status); self.start_button.setEnabled(True); self.cancel_button.setEnabled(False)
 
         def on_failed(self, message):
             self.progress_timer.stop(); self.log.append(message); self.status.setText("Failed"); self.progress_bar.setRange(0, 1); self.progress_bar.setValue(0); self.progress_bar.setFormat("Failed"); self.start_button.setEnabled(True); self.cancel_button.setEnabled(False); QMessageBox.critical(self, "HOS HARVEST", message)

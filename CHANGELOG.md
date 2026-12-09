@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.4] — Output reuse and cancellation
+### Changed
+- Board and PureRef output changes now reuse existing harvested frames when the
+  source and video-processing settings are unchanged.
+- Completion manifests separate video-processing settings from output settings.
+- Cancellation now stops batch traversal and reports an interrupted run instead
+  of marking it as complete.
+- Retained PNG frames are renumbered sequentially after collection filtering.
+
 ## [1.0.3] — Interface label update
 ### Changed
 - Corrected the visible tool title to `HOS HARVEST STANDALONE`.

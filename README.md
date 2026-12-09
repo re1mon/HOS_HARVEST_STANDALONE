@@ -10,6 +10,8 @@ It can also export the selected images as a PureRef scene. The application is
 completely independent of Houdini and requires no Python installation,
 administrator privileges, or internet connection.
 
+![HOS HARVEST demonstration](assets/screenshots/hos_harvest_demo.gif)
+
 ## Use
 
 1. Download `HOS_HARVEST_windows_x64.zip` from Releases.
